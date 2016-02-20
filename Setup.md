@@ -1,212 +1,109 @@
-Kha projects always begin from Main.hx, for example:
+### Entry point
 
-    package;
+Kha's entry point is Main.hx. Setup Wyngine's update() and render() from there:
 
-    import kha.Scheduler;
-    import kha.System;
+	package;
 
-    class Main
-    {
-      public static function main ()
-      {
-        System.init("My Game", 800, 600, onInit);
-      }
+	import kha.Scheduler;
+	import kha.System;
+	import wyn.Wyngine;
 
-      static function onInit ()
-      {
-        var game = new Game();
-        System.notifyOnRender(game.render);
-        Scheduler.addTimeTask(game.update, 0, 1/60);
-      }
-    }
+	class Main
+	{
+		public static function main ()
+		{
+			System.init("Hurdles", 800, 600, onInit);
+		}
 
-The Game.hx is just an arbitrary entry point. You can use any other class name, or even begin from Main.hx itself. But for readability sake, we keep them separated.
+		static function onInit ()
+		{
+			// Notes:
+			// - Wyngine.FIT_XXX is only used in html5 target for now
+			// - MyMenuScreen is an example of the first screen for your game
 
-Kha is an SDL-like SDK. As such, the design of the game's flow is entirely up to you. Wyngine provides a base for the general flow of the game, but you can always choose not to use it.
+			var engine = new Wyngine(800, 600, Wyngine.FIT_HEIGHT);
+			Wyngine.addScreen(new MyMenuScreen());
 
-An example of Game.hx can be as follows:
+			System.notifyOnRender(engine.render);
+			Scheduler.addTimeTask(engine.update, 0, 1/60);
+		}
+	}
 
-    package;
+### Template screen
 
-    import kha.System;
-    import kha.Image;
-    import kha.Assets;
-    import kha.graphics2.Graphics;
-    import kha.graphics2.ImageScaleQuality;
-    import kha.Framebuffer;
-    import kha.Scaler;
-    import wyn.Wyngine;
+Assuming your game begins from MyMenuScreen, here's an example template class:
 
-    class Game
-    {
-      var backbuffer:Image;
-      var g:Graphics;
-      var init:Bool = false;
-      var engine:Wyngine;
+	import kha.Assets;
+	import wyn.WynScreen;
 
-      public function new ()
-      {
-        Assets.loadEverything(onLoadEverything);
-      }
+	class MyMenuScreen extends WynScreen
+	{
+		public function new ()
+		{
+			Assets.loadEverything(onLoadEverything);
+		}
 
-      function onLoadEverything ()
-      {
-        backbuffer = Image.createRenderTarget(800, 600);
-        g = backbuffer.g2;
-        g.imageScaleQuality = ImageScaleQuality.High;
+		function onLoadEverything ()
+		{
+			// init your game variables here
+		}
 
-        Wyngine.setup(800, 600);
-        Wyngine.addScreen(new GameScreen());
+		override public function update ()
+		{
+			super.update();
 
-        init = true;
-      }
+			// game logic here
+		}
 
-      public function update ()
-      {
-        if (!init)
-          return;
+		override public function render (g:Graphics)
+		{
+			super.render(g);
 
-        Wyngine.update();
-      }
+			// Wyngine handles the rendering of all objects via each
+			// individual components (e.g. WynSprite, WynButton...),
+			// so this function is actually optonal.
 
-      public function render (framebuffer:Framebuffer)
-      {
-        if (!init)
-          return;
+			// If you don't want to use Wyngine components, or just
+			// want to render raw image/shapes, you can override this
+			// function and handle them yourself.
+		}
+	}
 
-        g.begin(true, 0xFFc0c0c0);
-        Wyngine.render(g);
-        g.end();
+### Managers
 
-        framebuffer.g2.begin(true, 0xFFFFFFFF);
-        Scaler.scale(backbuffer, framebuffer, System.screenRotation);
-        framebuffer.g2.end();
-      }
-    }
+Wyngine tries not to assume which input you will use, by lumping them all in one input class. So, you get to decide what managers to use, e.g.:
 
-As shown above, we assume the first screen the game shows is GameScreen.hx:
+	// Usually do this during the initialising of your game
+	Wyngine.addManager(new WynKeyboard()); // If your game is for mobile only, then you don't need this
+	Wyngine.addManager(new WynAudio()); // If your game has no audio, then you don't need this
+	Wyngine.addManager(new WynTouch()); // If your game is for desktop only, then you don't need this
+	Wyngine.addManager(new WynMouse()); // If your game is for mobile only, then you don't need this
+	Wyngine.addManager(new WynTween()); // if you don't use tweening, then you don't need this
 
-    import kha.graphics2.Graphics;
-    import wyn.Wyngine;
-    import wyn.WynScreen;
-    import wyn.manager.WynKeyboard;
-    import wyn.manager.WynMouse;
-    import wyn.manager.WynTouch;
-    import wyn.manager.WynAudio;
-    import wyn.manager.WynTween;
-
-    class GameScreen extends WynScreen
-    {
-      public function new ()
-      {
-        super();
-
-        // Add the managers we want to use in the game
-        Wyngine.addManager(new WynKeyboard());
-        Wyngine.addManager(new WynMouse());
-        Wyngine.addManager(new WynTouch());
-        Wyngine.addManager(new WynAudio());
-        Wyngine.addManager(new WynTween());
-
-        // Add event handler for HTML5 browser resize
-        Wyngine.onResize = function () {};
-      }
-
-      override public function onOpen ()
-      {
-        super.onOpen();
-
-        // Game setup logic goes here
-      }
-
-      override public function update ()
-      {
-        super.update();
-
-        // Game update logic here
-      }
-
-      override public function render (g:Graphics)
-      {
-        super.render(g);
-
-        // Game render logic here
-      }
-    }
+### GameObjects and Component usage
 
 If you are familiar with Unity's component-based objects, then Wyngine works similarly:
 
-    var gameObject:WynObject;
-    var sprite:WynSprite;
-    var collider:WynCollider;
+	// Create a gameObject at position (x,y)
+	var go = new WynObject(0, 0);
 
-    override public function onOpen ()
-    {
-      super.onOpen();
+	// ... Then add as many components as you like to it,
+	// and offset it based on the gameObject's position.
 
-      // Game setup logic goes here
+	// example image
+	var sprite = new WynSprite(imageWidth, imageHeight);
+	sprite.setImage(Assets.images.mySprite, { x:0, y:0, w:sourceWidth, h:sourceHeight });
+	sprite.setOffset(-imageWidth/2, -imageHeight/2); // center the image
+	go.addComponent(sprite);
 
-      // Create a game object at position (100, 100)
-      gameObject = new WynObject(100, 100);
+	// example text
+	var text = new WynText("Hello World", Assets.fonts.MyFont, fontSize, {
+		valign: wyn.component.VAlign.TOP,
+		halign: wyn.component.HAlign.MIDDLE
+	});
+	text.setOffset(100, 50);
+	go.addComponent(text);
 
-      // Create any number of components for the game object
-
-      // Create a sprite of size 64x64
-      sprite = new WynSprite(64, 64);
-
-      // Load the image into the sprite, and specify which part of the
-      // spritesheet to get the image from (original image is 32x32)
-      sprite.setImage(Assets.images.player_sheet, { x:0, y:0, width:32, height:32 });
-      sprite.setOffset(-32, -32); // center the sprite
-
-      // Create a collider for the sprite for collision checks
-      collider = new WynCollider(48, 48);
-      collider.setOffset(-32, -32); // center the collider
-
-      // Add component to game object
-      gameObject.addComponent(sprite);
-      gameObject.addComponent(collider);
-
-      addToFront(gameObject);
-    }
-
-All game objects added to the screen will be automatically updated in the `update()` method. 
-
-If the game object has an image (sprite, button, bitmaptext), it will also be rendered in the `render()` method.
-
-Objects are updated and rendered in the order they were added to the screen (via `addToFront()` and `addToBack()`), but if you would like to update/render them in a custom order, you can just skip using the `addToFront()` and `addToBack()` methods completely - and just call the object's `update()` and component's `render()` methods directly. This is more tedious but it's also the most flexible, as you get to decide how and when each object/component is updated and rendered. Here is an example:
-
-    override public function onOpen ()
-    {
-      super.onOpen();
-
-      // Game setup logic goes here
-
-      // Omitted from code above...
-
-      // You can choose not to add the gameObject to
-      // the screen directly.
-      // addToFront(gameObject);
-    }
-
-    override public function update ()
-    {
-      super.update();
-
-      // You can manually update your game objects
-      // whether they were added to the screen or not.
-      gameObject.update();
-    }
-
-    override public function render (g:Graphics)
-    {
-      // Just like update(), you can manually render
-      // components in two ways:
-
-      // render everything hooked to the gameObject...
-      for (render in gameObject.renderers)
-        render(g);
-
-      // ... or render it directly
-      sprite.render(g);
-    }
+	// Once you're done, don't forget to add the gameObject to your screen
+	addToFront(go);
+	
