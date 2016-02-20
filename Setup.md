@@ -33,6 +33,7 @@ Kha's entry point is Main.hx. Setup Wyngine's update() and render() from there:
 
 Assuming your game begins from MyMenuScreen, here's an example template class:
 
+        import kha.graphics2.Graphics;
 	import kha.Assets;
 	import wyn.WynScreen;
 
@@ -40,6 +41,7 @@ Assuming your game begins from MyMenuScreen, here's an example template class:
 	{
 		public function new ()
 		{
+                        super();
 			Assets.loadEverything(onLoadEverything);
 		}
 
