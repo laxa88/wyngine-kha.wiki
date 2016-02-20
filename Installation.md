@@ -1,11 +1,29 @@
-1. [Download and install Haxe](http://haxe.org/download/)
+### Install Haxe
 
-2. [Download and setup Kha (guide)](http://htmlpreview.github.io/?https://raw.githubusercontent.com/triplefox/khaguide/master/build/book.html)
+http://haxe.org/download/
 
-3. Download/clone Wyngine repo
+### Install Kha (check the wiki for more info):
 
-4. Include Wyngine in your Kha project
+https://github.com/KTXSoftware/Kha
 
-5. ...?
+### Download Wyngine
 
-6. Profit!
+	git clone https://github.com/laxa88/wyngine.git
+
+### Include Wyngine
+
+1. You can include it via simple copy-and-paste, e.g.:
+
+		path/to/your/khagame/Sources/
+
+2. Or, you can include it as a library:
+
+		path/to/your/khagame/Libraries/wyngine/Sources
+
+	Then, in your khafile.js, add the library:
+
+		project.addLibrary('wyngine');
+
+### Use Wyngine
+
+Refer to the Setup page for info on how to use Wyngine.
