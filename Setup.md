@@ -61,7 +61,7 @@ Assuming your game begins from MyMenuScreen, here's an example template class:
 
 			// Wyngine handles the rendering of all objects via each
 			// individual components (e.g. WynSprite, WynButton...),
-			// so this function is actually optonal.
+			// so this function is actually optional.
 
 			// If you don't want to use Wyngine components, or just
 			// want to render raw image/shapes, you can override this
@@ -107,3 +107,46 @@ If you are familiar with Unity's component-based objects, then Wyngine works sim
 	// Once you're done, don't forget to add the gameObject to your screen
 	addToFront(go);
 	
+### Input checking
+
+Keyboard inputs are checked via string, lower-cased:
+
+	// Common keyboard keys are accepted
+	if (WynKeyboard.isDown(" ")) { ... } // check for spacebar
+	if (WynKeyboard.isDown("z")) { ... } // check for "z" key
+	if (WynKeyboard.isDown("4")) { ... } // check for numeric "4" key
+
+	// For more info on what special keys are accepted, check kha's Sources/kha/Key.hx class.
+	if (WynKeyboard.isDown("enter")) { ... } // check for enter key
+	if (WynKeyboard.isDown("left")) { ... } // check for left key
+
+Touch inputs
+
+	if (WynTouch.isDown(0)) { ... } // checks if 1st finger is pressed down
+	if (WynTouch.isDown(4)) { ... } // checks if 5th finger is pressed down
+	if (WynTouch.isHeld(0)) { ... } // checks if 1st finger is held
+	if (WynTouch.isUp(0)) { ... } // checks if 1st finger is released
+	if (WynTouch.isAnyDown()) { ... } // checks if any touch is pressed down
+	if (WynTouch.isAny()) { ... } // checks if any touch is held
+
+Mouse inputs
+
+Similar to touch, except there's only 3 buttons (left, right, middle clicks)
+
+	if (WynMouse.isDown(0)) { ... }
+	if (WynMouse.isHeld(0)) { ... }
+	if (WynMouse.isUp(0)) { ... }
+	if (WynMouse.isAnyDown()) { ... }
+	if (WynMouse.isAny()) { ... }
+
+### Input listening
+
+In case you want to listen for inputs, you can do it the Kha way, or let Wyngine handle it, e.g.:
+
+	// Assuming you have a function for mousedown ...
+	function onMouseDown (index:Int x:Int, y:Int) { ... }
+
+	// ... you can notify and denotify the event, like this
+	WynMouse.notifyStart(onMouseDown);
+	WynMouse.removeStart(onMouseDown);
+
