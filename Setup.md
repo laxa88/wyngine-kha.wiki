@@ -41,7 +41,7 @@ Assuming your game begins from MyMenuScreen, here's an example template class:
 	{
 		public function new ()
 		{
-                        super();
+			super();
 			Assets.loadEverything(onLoadEverything);
 		}
 
