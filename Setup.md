@@ -146,7 +146,7 @@ Similar to touch, except there's only 3 buttons (left, right, middle clicks)
 In case you want to listen for inputs, you can do it the Kha way, or let Wyngine handle it, e.g.:
 
 	// Assuming you have a function for mousedown ...
-	function onMouseDown (index:Int x:Int, y:Int) { ... }
+	function onMouseDown (index:Int, x:Int, y:Int) { ... }
 
 	// ... you can notify and denotify the event, like this
 	WynMouse.notifyStart(onMouseDown);
